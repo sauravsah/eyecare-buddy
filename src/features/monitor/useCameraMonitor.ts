@@ -135,11 +135,11 @@ export function useCameraMonitor(): CameraMonitorResult {
     stopMediaStream(streamRef.current);
     streamRef.current = null;
 
+    videoDiagnosticsCleanupRef.current?.();
+    videoDiagnosticsCleanupRef.current = null;
     const video = videoRef.current;
     if (video) {
       updateVideoDiagnostic(video);
-      videoDiagnosticsCleanupRef.current?.();
-      videoDiagnosticsCleanupRef.current = null;
       video.pause();
       video.srcObject = null;
       updateVideoDiagnostic(video);
@@ -350,7 +350,9 @@ export function useCameraMonitor(): CameraMonitorResult {
 
     permissionFlowInFlightRef.current = true;
     recordLifecycle("permission-query-started");
+    const requestSession = sessionRef.current;
     void queryCameraPermission().then(async (permission) => {
+      if (!isMountedRef.current || requestSession !== sessionRef.current) return;
       setCameraPermissionState(permission.state);
       recordLifecycle("permission-query-completed", `state=${permission.state}`);
 

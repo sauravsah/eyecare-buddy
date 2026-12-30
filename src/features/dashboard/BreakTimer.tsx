@@ -5,6 +5,19 @@ import { interval, type Action, type Timer } from "../../background/timer";
 export function BreakTimer({ enabled }: { enabled: boolean }) {
   const [timer, setTimer] = useState<Timer>();
   const [now, setNow] = useState(Date.now);
+  const [testStatus, setTestStatus] = useState("");
+  async function testReminder() {
+    setTestStatus("Sending…");
+    try {
+      if (await chrome.runtime.sendMessage({ type: "testReminder" })) {
+        setTestStatus("Test sent. If no alert appears, check OS notifications and Do Not Disturb.");
+        return;
+      }
+    } catch {
+      // The worker may have been unloaded during an extension update.
+    }
+    setTestStatus("Test failed. Reload the extension and check notification permissions.");
+  }
   const [error, setError] = useState(false);
   const available = typeof chrome !== "undefined" && Boolean(chrome.storage?.local && chrome.runtime?.id);
   useEffect(() => {
@@ -56,6 +69,10 @@ export function BreakTimer({ enabled }: { enabled: boolean }) {
           </Button>
           <Button variant="ghost" onClick={() => void send("stop")}>Stop</Button>
         </div>}
+      {available && enabled && <>
+        <Button variant="secondary" onClick={() => void testReminder()}>Test notification</Button>
+        <span role="status">{testStatus}</span>
+      </>}
       {timer?.failed && <p role="alert">Couldn’t show a reminder. Check browser notification permissions.</p>}
       {error && <p role="alert">Timer unavailable. Reload the extension and try again.</p>}
     </section>

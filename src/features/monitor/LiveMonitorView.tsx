@@ -21,7 +21,7 @@ export function LiveMonitorView({ onNavigate, settings }: LiveMonitorViewProps) 
       <PageIntro
         eyebrow="Live Monitor"
         title="Awareness without the noise."
-        description="When enabled, local vision helps you notice screen habits in real time, with gentle guidance instead of judgment."
+        description="Your camera stays on this device and stops when you leave Live Monitor. Break reminders run separately."
       />
 
       <CameraPreview

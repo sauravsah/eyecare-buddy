@@ -37,7 +37,7 @@ function App() {
   }
 
   return (
-    <MonitoringProvider>
+    <MonitoringProvider key={route === "monitor" ? "live" : "offline"}>
       <AppShell route={route} onNavigate={navigate}>
         <RouteView route={route} settings={settings} onNavigate={navigate} onUpdateSettings={updateSettings} />
       </AppShell>
