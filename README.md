@@ -14,7 +14,7 @@ EyeCare Buddy is a local-first Chrome Side Panel extension for building healthie
 - Optional developer diagnostics for camera/video state, FPS, inference time, lifecycle, and compact signals; raw landmarks are never displayed or recorded.
 - No camera-frame, landmark, biometric, camera-derived metric, Gemini, Firebase, analytics, account, payment, or external API persistence.
 
-Distance estimation, calibration, gaze/posture signals, health scores, additional exercises, long-term trends, and Gemini are intentionally deferred to later milestones. No current value is a simulated distance or health metric.
+Absolute distance estimation, gaze and whole-body posture signals, health scores, additional exercises, long-term trends, and Gemini are intentionally deferred to later milestones. No current value is a simulated distance or health metric.
 
 ## Requirements
 
@@ -101,3 +101,9 @@ The timer pauses on lock or after 60 seconds without input, which may include re
 Open Visual Reset and start a 20-second countdown. It runs independently of camera access and can finish with the panel closed. Cancel before it expires to skip logging it. Completion resets the reminder interval. This tracks countdowns, without verifying eye movement.
 
 The worker stores one local day of active timer milliseconds, session starts and completed countdowns, plus the current break deadline and latest completion timestamp. The UI rolls totals over at local midnight and the worker replaces the prior totals on its next update. Timer activity estimates time while reminders are running, excluding detected idle time, pauses and guided breaks. No website history is collected.
+
+## Session calibration
+
+Open Live Monitor and start monitoring. With one face clearly visible, select **Set my usual position** and hold still for three seconds. The panel compares relative face size and head tilt against this session reference. Recalibrate after moving the laptop. Stopping monitoring or leaving Live Monitor discards the reference. Observed blinks are approximate and may be missed.
+
+Position hints are panel-only. The experimental defaults require eight seconds of sustained change and a 90-second cooldown. Tracking gaps interrupt the check. The thresholds are UX heuristics and have not been validated on physical webcams.

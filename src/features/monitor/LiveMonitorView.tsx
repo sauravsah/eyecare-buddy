@@ -1,3 +1,4 @@
+import { ComfortCard } from "./ComfortCard";
 import { Check, Info, Settings2 } from "lucide-react";
 import { Button } from "../../components/Button";
 import { PageIntro } from "../../components/PageIntro";
@@ -34,6 +35,8 @@ export function LiveMonitorView({ onNavigate, settings }: LiveMonitorViewProps) 
         onStop={stop}
         onRetry={retry}
       />
+
+      {state.isMonitoring && <ComfortCard state={state} />}
 
       <section className="surface-card status-overview">
         <div className="card-heading-row">
