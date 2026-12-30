@@ -14,7 +14,7 @@ EyeCare Buddy is a local-first Chrome Side Panel extension for building healthie
 - Optional developer diagnostics for camera/video state, FPS, inference time, lifecycle, and compact signals; raw landmarks are never displayed or recorded.
 - No camera-frame, landmark, biometric, metric, Gemini, Firebase, analytics, account, payment, or external API persistence.
 
-Distance estimation, calibration, gaze/posture signals, health scores, 20-20-20 reminders, guided exercises, aggregate metrics, and Gemini are intentionally deferred to later milestones. No current value is a simulated distance or health metric.
+Distance estimation, calibration, gaze/posture signals, health scores, guided exercises, aggregate metrics, and Gemini are intentionally deferred to later milestones. No current value is a simulated distance or health metric.
 
 ## Requirements
 
@@ -61,7 +61,7 @@ After source changes, run `npm run build` again and press **Reload** on the exte
 
 ## Privacy and permissions
 
-The manifest requests only `sidePanel` and `storage`. Camera access is a runtime permission requested after an explicit user action in a normal same-origin extension tab; there is no microphone request. The permission page stops its test stream immediately and does not start MediaPipe. After permission is granted, the Side Panel requests the camera again only when the user explicitly chooses **Start monitoring**. Camera frames are transferred only between the side-panel page and its local worker, used in memory for inference, and then released. Individual landmarks are not written to storage or sent to a server. The extension page CSP allows connections only to its own origin, and all MediaPipe runtime/model assets are bundled locally. No app-owned external integration is present.
+The manifest requests `sidePanel`, `storage`, `alarms`, `idle` and `notifications`. Camera access is a runtime permission requested after an explicit user action in a normal same-origin extension tab; there is no microphone request. The permission page stops its test stream immediately and does not start MediaPipe. After permission is granted, the Side Panel requests the camera again only when the user explicitly chooses **Start monitoring**. Camera frames are transferred only between the side-panel page and its local worker, used in memory for inference, and then released. Individual landmarks are not written to storage or sent to a server. The extension page CSP allows connections only to its own origin, and all MediaPipe runtime/model assets are bundled locally. No app-owned external integration is present.
 
 This milestone uses the official `@mediapipe/tasks-vision` package and the versioned official Face Landmarker asset. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for source and licensing notes.
 
@@ -89,3 +89,9 @@ vitest.config.ts       Pure-logic test configuration
 ```
 
 The next recommended milestone is a privacy/performance review followed by calibrated viewing-distance estimation and an aggregate-only session engine. That work should define its data-retention contract before any metrics are persisted.
+
+## Camera-free reminders
+
+Choose **Start reminders** on the dashboard. The worker schedules one alarm at a time while running. After 20 minutes of activity a notification suggests looking 20 feet away for 20 seconds. Where notification buttons are supported, snooze for five minutes or pause. This is a prompt, not confirmation that a break happened. The panel can close. Keep the browser running.
+
+The timer pauses on lock or after 60 seconds without input, which may include reading or watching a video. Manual pause persists until Resume. Stop or turn off Gentle reminders to reset the timer. Local storage holds the current mode, remaining time, update timestamp and delivery error flag, without an activity history. Browser and OS notification settings may suppress prompts. Alarms can be delayed. Gaps over two minutes are excluded to limit sleep time counted.

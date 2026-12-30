@@ -64,7 +64,7 @@ function RouteView({ route, settings, onNavigate, onUpdateSettings }: RouteViewP
       return <SettingsView settings={settings} onUpdateSettings={onUpdateSettings} onNavigate={onNavigate} />;
     case "dashboard":
     default:
-      return <DashboardView onNavigate={onNavigate} />;
+      return <DashboardView enabled={settings.notificationsEnabled} onNavigate={onNavigate} />;
   }
 }
 

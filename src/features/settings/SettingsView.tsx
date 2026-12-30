@@ -27,7 +27,7 @@ export function SettingsView({ settings, onUpdateSettings, onNavigate }: Setting
       <section className="settings-group">
         <p className="settings-group-label">Preferences</p>
         <div className="surface-card settings-card">
-          <SettingRow icon={<Bell size={17} />} title="Gentle reminders" description="Allow future break prompts." control={<Toggle checked={settings.notificationsEnabled} onChange={() => update({ notificationsEnabled: !settings.notificationsEnabled })} />} />
+          <SettingRow icon={<Bell size={17} />} title="Gentle reminders" description="Allow the dashboard timer. Turning this off stops it." control={<Toggle checked={settings.notificationsEnabled} onChange={() => update({ notificationsEnabled: !settings.notificationsEnabled })} />} />
           <SettingRow icon={<Leaf size={17} />} title="Outdoor-time habit" description="Keep an optional outdoor habit when tracking arrives." control={<Toggle checked={settings.outdoorHabitEnabled} onChange={() => update({ outdoorHabitEnabled: !settings.outdoorHabitEnabled })} />} />
           <SettingRow icon={<ScanFace size={17} />} title="Tracking details" description="Show local FPS, confidence, and signal diagnostics in Live Monitor." control={<Toggle checked={settings.trackingDetailsEnabled} onChange={() => update({ trackingDetailsEnabled: !settings.trackingDetailsEnabled })} ariaLabel="Show tracking details" />} />
         </div>
