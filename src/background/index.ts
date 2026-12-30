@@ -28,16 +28,18 @@ async function sync(action?: Action, activity?: string) {
   const previous = data[key] as Timer | undefined;
   if (activity && previous?.mode !== "running" && previous?.mode !== "idle") return;
   const enabled = data.settings?.notificationsEnabled !== false;
-  if (!enabled) action = "stop";
+  if (!enabled && action !== "rest" && action !== "cancelRest") action = "stop";
   const active = (activity ?? await chrome.idle.queryState(60)) === "active";
   const { next, due } = advance(previous, Date.now(), active, action);
-  if (next.mode === "running") {
+  if (next.restUntil) {
+    await chrome.alarms.create(key, { when: next.restUntil });
+  } else if (next.mode === "running") {
     const when = next.updated + Math.min(minute, next.remaining);
     await chrome.alarms.create(key, { when });
   } else {
     await chrome.alarms.clear(key);
   }
-  if (action || next.mode !== "running") await chrome.notifications.clear(reminder);
+  if ((action && action !== "refresh") || next.mode !== "running") await chrome.notifications.clear(reminder);
   if (due) {
     try {
       await chrome.notifications.create(reminder, {

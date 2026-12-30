@@ -48,9 +48,9 @@ export function BreakTimer({ enabled }: { enabled: boolean }) {
     }
   }
 
-  const elapsed = timer && mode === "running" ? Math.max(0, now - timer.updated) : 0;
+  const elapsed = timer && !timer.restUntil && mode === "running" ? Math.max(0, now - timer.updated) : 0;
   const seconds = Math.max(0, Math.ceil(((timer?.remaining ?? interval) - elapsed) / 1000));
-  const label = { off: "Break timer", paused: "Paused", idle: "Paused while away", running: "Next break" }[mode];
+  const label = timer?.restUntil ? "Taking a break" : { off: "Break timer", paused: "Paused", idle: "Paused while away", running: "Next break" }[mode];
   return (
     <section className="surface-card status-card">
       <div className="card-heading-row">

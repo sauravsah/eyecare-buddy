@@ -1,32 +1,32 @@
-import { Eye, MoonStar, Sparkles } from "lucide-react";
-import { EmptyState } from "../../components/EmptyState";
+import { useState } from "react";
+import { Button } from "../../components/Button";
+import { command, useBreakState } from "./useBreakState";
 
 export function VisualResetView() {
+  const { timer, now, end } = useBreakState();
+  const [error, setError] = useState(false);
+  const seconds = end ? Math.max(0, Math.ceil((end - now) / 1000)) : 20;
+  const complete = timer?.lastBreak && now - timer.lastBreak < 60000;
+  async function toggle() {
+    try {
+      setError(!await command(end ? "cancelRest" : "rest"));
+    } catch {
+      setError(true);
+    }
+  }
   return (
     <div className="view-stack">
       <section className="reset-intro">
-        <div className="reset-intro-orb" aria-hidden="true"><Sparkles size={24} /></div>
-        <p className="eyebrow eyebrow--lavender">Visual Reset</p>
-        <h1>A softer landing for your eyes.</h1>
-        <p>Short guided resets will live here—made for the space between deep work and your next thing.</p>
+        <p className="eyebrow eyebrow--lavender">Visual reset</p>
+        <h1 aria-live="polite">{end ? "Look into the distance." : complete ? "Break complete." : "Take a moment."}</h1>
+        <p>Pick a point about 6 metres away. Let your eyes rest there for 20 seconds.</p>
       </section>
-      <EmptyState
-        icon={<Eye size={23} />}
-        eyebrow="Coming in the next milestone"
-        title="Your reset space is ready"
-        description="Guided visual resets will be available once the monitoring foundation is connected. No session has been started yet."
-      />
-      <section className="reset-preview-grid">
-        <div className="mini-feature-card">
-          <MoonStar size={18} />
-          <strong>Low-stimulation</strong>
-          <span>Quiet prompts for a busy day.</span>
-        </div>
-        <div className="mini-feature-card">
-          <Sparkles size={18} />
-          <strong>Easy to return to</strong>
-          <span>Small enough to make a habit.</span>
-        </div>
+      <section className="surface-card status-card">
+        <strong role="timer" style={{ fontSize: 54, textAlign: "center" }}>{seconds}s</strong>
+        <progress aria-label="Break progress" style={{ width: "100%", accentColor: "#138474" }} value={20-seconds} max={20} />
+        <Button onClick={() => void toggle()}>{end ? "Cancel break" : "Start 20-second break"}</Button>
+        <p>You can close the panel. A full countdown counts as one break. No camera needed.</p>
+        {error && <p role="alert">Open the installed extension and try again.</p>}
       </section>
     </div>
   );

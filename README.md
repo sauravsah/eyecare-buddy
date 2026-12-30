@@ -12,9 +12,9 @@ EyeCare Buddy is a local-first Chrome Side Panel extension for building healthie
 - One-face consumer tracking with explicit no-face, multiple-faces, low-confidence, loading, permission, unavailable, and processing-error states.
 - Worker-local signals for face presence, relative face scale, camera-relative orientation, observed blink events, and scalar temporal smoothing.
 - Optional developer diagnostics for camera/video state, FPS, inference time, lifecycle, and compact signals; raw landmarks are never displayed or recorded.
-- No camera-frame, landmark, biometric, metric, Gemini, Firebase, analytics, account, payment, or external API persistence.
+- No camera-frame, landmark, biometric, camera-derived metric, Gemini, Firebase, analytics, account, payment, or external API persistence.
 
-Distance estimation, calibration, gaze/posture signals, health scores, guided exercises, aggregate metrics, and Gemini are intentionally deferred to later milestones. No current value is a simulated distance or health metric.
+Distance estimation, calibration, gaze/posture signals, health scores, additional exercises, long-term trends, and Gemini are intentionally deferred to later milestones. No current value is a simulated distance or health metric.
 
 ## Requirements
 
@@ -88,10 +88,16 @@ vite.config.ts         Side-panel + permission-page + service-worker build entri
 vitest.config.ts       Pure-logic test configuration
 ```
 
-The next recommended milestone is a privacy/performance review followed by calibrated viewing-distance estimation and an aggregate-only session engine. That work should define its data-retention contract before any metrics are persisted.
+The next recommended milestone is a privacy/performance review followed by calibrated viewing-distance estimation.
 
 ## Camera-free reminders
 
 Choose **Start reminders** on the dashboard. The worker schedules one alarm at a time while running. After 20 minutes of activity a notification suggests looking 20 feet away for 20 seconds. Where notification buttons are supported, snooze for five minutes or pause. This is a prompt, not confirmation that a break happened. The panel can close. Keep the browser running.
 
 The timer pauses on lock or after 60 seconds without input, which may include reading or watching a video. Manual pause persists until Resume. Stop or turn off Gentle reminders to reset the timer. Local storage holds the current mode, remaining time, update timestamp and delivery error flag, without an activity history. Browser and OS notification settings may suppress prompts. Alarms can be delayed. Gaps over two minutes are excluded to limit sleep time counted.
+
+## Guided breaks and daily totals
+
+Open Visual Reset and start a 20-second countdown. It runs independently of camera access and can finish with the panel closed. Cancel before it expires to skip logging it. Completion resets the reminder interval. This tracks countdowns, without verifying eye movement.
+
+The worker stores one local day of active timer milliseconds, session starts and completed countdowns, plus the current break deadline and latest completion timestamp. The UI rolls totals over at local midnight and the worker replaces the prior totals on its next update. Timer activity estimates time while reminders are running, excluding detected idle time, pauses and guided breaks. No website history is collected.
